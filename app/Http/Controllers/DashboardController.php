@@ -9,10 +9,10 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $rooms = $request->user()->rooms()->latest()->get();
+        // TODO: fetch the authenticated user's rooms
 
         return Inertia::render('Dashboard', [
-            'rooms' => $rooms,
+            'rooms' => [],
         ]);
     }
 }

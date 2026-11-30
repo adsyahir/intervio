@@ -6,7 +6,7 @@ export type Room = {
     id: number;
     user_id: number;
     title: string;
-    slug: string;
+    uuid: string;
     status: 'waiting' | 'active' | 'ended';
     scheduled_at: string | null;
     started_at: string | null;

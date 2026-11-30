@@ -5,11 +5,10 @@ namespace App\Events;
 use App\Models\Room;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 
-class WebRtcAnswer implements ShouldBroadcast
+class WebRtcAnswer implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets;
 
@@ -20,7 +19,12 @@ class WebRtcAnswer implements ShouldBroadcast
 
     public function broadcastOn(): Channel
     {
-        return new PrivateChannel('room.' . $this->room->slug);
+        return new Channel('room.'.$this->room->uuid);
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'WebRtcAnswer';
     }
 
     public function broadcastWith(): array

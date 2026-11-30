@@ -36,14 +36,14 @@ function send() {
 </script>
 
 <template>
-    <div class="flex h-full flex-col rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+    <div class="flex h-[600px] flex-col rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
         <div class="border-b border-sidebar-border/70 px-4 py-3 dark:border-sidebar-border">
             <h3 class="text-sm font-medium">Chat</h3>
         </div>
 
         <div
             ref="messagesContainer"
-            class="flex-1 space-y-3 overflow-y-auto p-4"
+            class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4"
         >
             <div
                 v-for="message in messages"
@@ -71,12 +71,10 @@ function send() {
                     v-model="newMessage"
                     type="text"
                     placeholder="Type a message..."
-                    :disabled="disabled"
                     class="flex-1 rounded-lg border border-sidebar-border/70 bg-transparent px-3 py-2 text-sm outline-none focus:border-neutral-500 dark:border-sidebar-border dark:focus:border-neutral-400"
                 />
                 <button
                     type="submit"
-                    :disabled="disabled || !newMessage.trim()"
                     class="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
                     Send

@@ -3,53 +3,57 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
-use App\Models\RoomParticipant;
-use App\Events\CandidateJoined;
+use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class JoinController extends Controller
 {
     public function show(Room $room)
     {
-        if ($room->status === 'ended') {
-            return redirect()->route('home')->with('error', 'This interview has ended.');
-        }
+        // TODO: guard against joining an ended room
 
         return Inertia::render('Join/Show', [
-            'room' => $room->only('title', 'slug'),
+            'room' => $room->only('title', 'uuid'),
         ]);
     }
 
     public function store(Request $request, Room $room)
     {
-        if ($room->status === 'ended') {
-            return redirect()->route('home')->with('error', 'This interview has ended.');
-        }
-
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
         ]);
 
-        $participant = $room->participants()->create([
-            'name' => $validated['name'],
-            'joined_at' => now(),
-        ]);
+        try {
+            DB::beginTransaction();
 
-        session(['participant_name' => $validated['name']]);
-        session(['participant_id' => $participant->id]);
+            $participant = $room->participants()->create([
+                'name' => $validated['name'],
+                'joined_at' => now(),
+            ]);
 
-        broadcast(new CandidateJoined($room, $validated['name']))->toOthers();
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            info('Failed to join room: '.$e->getMessage());
 
-        return redirect()->route('join.room', $room->slug);
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Failed to join room. Please try again.']);
+
+            return back();
+        }
+
+        $request->session()->put($room->participantSessionKey(), $participant->name);
+
+        return redirect()->route('join.room', $room->uuid);
     }
 
-    public function room(Room $room)
+    public function room(Request $request, Room $room)
     {
-        $participantName = session('participant_name');
+        $participantName = $request->session()->get($room->participantSessionKey());
 
-        if (!$participantName) {
-            return redirect()->route('join.show', $room->slug);
+        if ($participantName === null) {
+            return redirect()->route('join.show', $room->uuid);
         }
 
         $room->load('messages');

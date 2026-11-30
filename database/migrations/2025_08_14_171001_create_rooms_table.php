@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('rooms', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->uuid('uuid')->unique();
             $table->string('title');
-            $table->string('slug')->unique();
             $table->string('status')->default('waiting');
             $table->timestamp('scheduled_at')->nullable();
             $table->timestamp('started_at')->nullable();
